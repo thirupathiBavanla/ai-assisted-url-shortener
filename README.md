@@ -1,4 +1,4 @@
-# AI-Assisted URL Shortener Enhanced
+# AI-Assisted URL Shortener
 
 This repository contains two cohesive, runnable capabilities:
 

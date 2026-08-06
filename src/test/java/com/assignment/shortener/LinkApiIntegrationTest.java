@@ -9,6 +9,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -53,5 +54,33 @@ class LinkApiIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"url\":\"http://localhost/admin\"}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void preventsUnauthorizedUpdateAndDistinguishesExpiredFromMissing() throws Exception {
+        mvc.perform(post("/api/v1/links")
+                .header("X-Owner-Id", "owner1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"url\":\"https://example.com/bar\",\"customAlias\":\"owner123\"}"))
+                .andExpect(status().isCreated());
+
+        mvc.perform(put("/api/v1/links/owner123")
+                .header("X-Owner-Id", "owner2")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"url\":\"https://example.com/evil\"}"))
+                .andExpect(status().isNotFound());
+
+        mvc.perform(post("/api/v1/links")
+                .header("X-Owner-Id", "owner1")
+                .header("Idempotency-Key", "req-expired")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"url\":\"https://example.com/old\",\"customAlias\":\"expired123\",\"ttlSeconds\":-1}"))
+                .andExpect(status().isCreated());
+
+        mvc.perform(get("/expired123"))
+                .andExpect(status().isGone());
+
+        mvc.perform(get("/missing123"))
+                .andExpect(status().isNotFound());
     }
 }

@@ -1,6 +1,14 @@
 # Validation and Acceptance
 
-Automated tests cover link creation, custom alias, idempotency replay, redirect, click analytics, blocked localhost targets, persisted engineering runs, task count and approval gates.
+Automated tests now cover the core link workflow and engineering-run workflow with explicit coverage for:
+
+- link creation and redirect behavior
+- idempotency replay for repeated requests
+- analytics click counting
+- localhost target blocking
+- owner-scoped update/delete authorization
+- expired-vs-unknown link handling (410 vs 404)
+- persisted engineering runs, run listing, task inspection, and approval gates
 
 ## Evidence from the current implementation
 

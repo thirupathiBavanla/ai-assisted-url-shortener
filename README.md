@@ -1,4 +1,4 @@
-# Agentic URL Shortener — Enhanced Assignment Project
+# AI-Assisted URL Shortener Enhanced
 
 This repository contains two cohesive, runnable capabilities:
 

@@ -1,5 +1,5 @@
 openapi: 3.0.3
-info: { title: Agentic URL Shortener API, version: 1.0.0 }
+info: { title: AI-assisted URL Shortener API, version: 1.0.0 }
 servers: [{ url: http://localhost:8080 }]
 paths:
   /api/v1/links:

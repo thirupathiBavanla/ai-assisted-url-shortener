@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SpringBootTest(properties = "app.rate-limit.max-per-minute=2")
 @AutoConfigureMockMvc
 class LinkApiIntegrationTest {
     @Autowired
@@ -82,5 +82,28 @@ class LinkApiIntegrationTest {
 
         mvc.perform(get("/missing123"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void enforcesOwnerRateLimitAndReturnsTooManyRequests() throws Exception {
+        String payload = "{\"url\":\"https://example.com/rate\"}";
+
+        mvc.perform(post("/api/v1/links")
+                .header("X-Owner-Id", "rate-owner")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(payload))
+                .andExpect(status().isCreated());
+
+        mvc.perform(post("/api/v1/links")
+                .header("X-Owner-Id", "rate-owner")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(payload))
+                .andExpect(status().isCreated());
+
+        mvc.perform(post("/api/v1/links")
+                .header("X-Owner-Id", "rate-owner")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(payload))
+                .andExpect(status().isTooManyRequests());
     }
 }

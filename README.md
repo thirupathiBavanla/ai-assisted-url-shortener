@@ -79,6 +79,7 @@ docker compose up --build
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — component design and scale path
 - [docs/AI_ASSISTED_WORKFLOW.md](docs/AI_ASSISTED_WORKFLOW.md) — prompts, approval gates, ownership and traceability
 - [docs/VALIDATION.md](docs/VALIDATION.md) — test matrix and acceptance evidence
+- [docs/AI_TRACEABILITY.md](docs/AI_TRACEABILITY.md) — change traceability, feature outcomes, and evaluator feedback mapping
 - [docs/SCENARIOS.md](docs/SCENARIOS.md) — greenfield, brownfield and ambiguous examples
 - [docs/RISKS.md](docs/RISKS.md) — functional, AI, security, scalability and operational risks
 - [openapi.yaml](openapi.yaml) — API contract

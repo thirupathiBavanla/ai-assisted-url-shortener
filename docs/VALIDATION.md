@@ -8,6 +8,7 @@ Automated tests now cover the core link workflow and engineering-run workflow wi
 - localhost target blocking
 - owner-scoped update/delete authorization
 - expired-vs-unknown link handling (410 vs 404)
+- owner-scoped per-minute create-rate limiting with explicit 429 handling
 - persisted engineering runs, run listing, task inspection, and approval gates
 
 ## Evidence from the current implementation

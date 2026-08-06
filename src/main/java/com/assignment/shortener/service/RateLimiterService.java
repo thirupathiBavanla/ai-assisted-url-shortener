@@ -15,9 +15,7 @@ public class RateLimiterService {
 
     public RateLimiterService(@Value("${app.rate-limit.max-per-minute:30}") int maxRequestsPerMinute) {
         this.maxRequestsPerMinute = maxRequestsPerMinute;
-        this.counts = Caffeine.newBuilder()
-                .expireAfterWrite(Duration.ofMinutes(1))
-                .build();
+        this.counts = Caffeine.newBuilder().expireAfterWrite(Duration.ofMinutes(1)).build();
     }
 
     public void validate(String key) {

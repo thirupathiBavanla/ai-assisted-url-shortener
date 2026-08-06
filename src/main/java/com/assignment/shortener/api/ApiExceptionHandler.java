@@ -48,19 +48,15 @@ public class ApiExceptionHandler {
     ResponseEntity<ErrorResponse> validation(MethodArgumentNotValidException e, HttpServletRequest r) {
         Map<String, String> fields = new LinkedHashMap<>();
         e.getBindingResult().getFieldErrors().forEach(x -> fields.put(x.getField(), x.getDefaultMessage()));
-        return error(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", new RuntimeException("request validation failed"), r, fields);
+        return error(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", new RuntimeException("request validation failed"), r,
+                fields);
     }
 
-    private ResponseEntity<ErrorResponse> error(HttpStatus status, String code, Exception e, HttpServletRequest r, Map<String, String> fields) {
-        String correlationId = Optional.ofNullable(r.getHeader("X-Correlation-Id")).orElse(UUID.randomUUID().toString());
-        return ResponseEntity.status(status).body(new ErrorResponse(
-                Instant.now(),
-                status.value(),
-                code,
-                e.getMessage(),
-                r.getRequestURI(),
-                correlationId,
-                fields
-        ));
+    private ResponseEntity<ErrorResponse> error(HttpStatus status, String code, Exception e, HttpServletRequest r,
+            Map<String, String> fields) {
+        String correlationId = Optional.ofNullable(r.getHeader("X-Correlation-Id"))
+                .orElse(UUID.randomUUID().toString());
+        return ResponseEntity.status(status).body(new ErrorResponse(Instant.now(), status.value(), code, e.getMessage(),
+                r.getRequestURI(), correlationId, fields));
     }
 }

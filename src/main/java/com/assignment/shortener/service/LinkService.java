@@ -37,16 +37,9 @@ public class LinkService {
     private final String baseUrl;
     private final Clock clock = Clock.systemUTC();
 
-    public LinkService(
-            ShortLinkRepository links,
-            ClickEventRepository clicks,
-            IdempotencyRepository ids,
-            CodeGenerator codes,
-            UrlPolicy policy,
-            RateLimiterService rateLimiter,
-            MeterRegistry metrics,
-            @Value("${app.base-url:http://localhost:8080}") String baseUrl
-    ) {
+    public LinkService(ShortLinkRepository links, ClickEventRepository clicks, IdempotencyRepository ids,
+            CodeGenerator codes, UrlPolicy policy, RateLimiterService rateLimiter, MeterRegistry metrics,
+            @Value("${app.base-url:http://localhost:8080}") String baseUrl) {
         this.links = links;
         this.clicks = clicks;
         this.ids = ids;
@@ -97,8 +90,10 @@ public class LinkService {
 
     @Transactional(readOnly = true)
     public PageResponse<LinkResponse> list(String owner, int page, int size) {
-        Page<ShortLink> p = links.findByOwnerId(owner, PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "createdAt")));
-        return new PageResponse<>(p.map(this::map).getContent(), p.getNumber(), p.getSize(), p.getTotalElements(), p.getTotalPages());
+        Page<ShortLink> p = links.findByOwnerId(owner,
+                PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "createdAt")));
+        return new PageResponse<>(p.map(this::map).getContent(), p.getNumber(), p.getSize(), p.getTotalElements(),
+                p.getTotalPages());
     }
 
     @Transactional
@@ -143,19 +138,14 @@ public class LinkService {
     public AnalyticsResponse analytics(String owner, String code) {
         findOwned(owner, code);
         var recent = clicks.findByShortCodeOrderByClickedAtDesc(code, PageRequest.of(0, 20)).stream()
-                .map(e -> new ClickView(e.getClickedAt(), e.getReferrer(), e.getUserAgent()))
-                .toList();
+                .map(e -> new ClickView(e.getClickedAt(), e.getReferrer(), e.getUserAgent())).toList();
 
-        Map<String, Long> refs = clicks.topReferrers(code, PageRequest.of(0, 10)).stream()
-                .collect(Collectors.toMap(x -> String.valueOf(x[0]), x -> (Long) x[1], (a, b) -> a, LinkedHashMap::new));
+        Map<String, Long> refs = clicks.topReferrers(code, PageRequest.of(0, 10)).stream().collect(
+                Collectors.toMap(x -> String.valueOf(x[0]), x -> (Long) x[1], (a, b) -> a, LinkedHashMap::new));
 
-        return new AnalyticsResponse(
-                code,
-                clicks.countByShortCode(code),
-                clicks.countByShortCodeAndClickedAtAfter(code, clock.instant().minus(Duration.ofHours(24))),
-                recent,
-                refs
-        );
+        return new AnalyticsResponse(code, clicks.countByShortCode(code),
+                clicks.countByShortCodeAndClickedAtAfter(code, clock.instant().minus(Duration.ofHours(24))), recent,
+                refs);
     }
 
     private ShortLink find(String code) {
@@ -181,16 +171,8 @@ public class LinkService {
     }
 
     private LinkResponse map(ShortLink l) {
-        return new LinkResponse(
-                l.getCode(),
-                baseUrl + "/" + l.getCode(),
-                l.getOriginalUrl(),
-                l.getOwnerId(),
-                l.getCreatedAt(),
-                l.getExpiresAt(),
-                l.isEnabled(),
-                l.getTitle()
-        );
+        return new LinkResponse(l.getCode(), baseUrl + "/" + l.getCode(), l.getOriginalUrl(), l.getOwnerId(),
+                l.getCreatedAt(), l.getExpiresAt(), l.isEnabled(), l.getTitle());
     }
 
     private static String trim(String s, int m) {
@@ -202,7 +184,9 @@ public class LinkService {
             return null;
         }
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8))).substring(0, 32);
+            return HexFormat.of()
+                    .formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)))
+                    .substring(0, 32);
         } catch (Exception e) {
             return null;
         }

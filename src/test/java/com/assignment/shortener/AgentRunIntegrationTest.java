@@ -22,31 +22,26 @@ class AgentRunIntegrationTest {
 
     @Test
     void createsPersistedPlanWithApprovalGates() throws Exception {
-        mvc.perform(post("/api/v1/engineering-runs")
-                .contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/v1/engineering-runs").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"requirement\":\"Build a scalable URL shortener\",\"requestedBy\":\"candidate\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("WAITING_APPROVAL"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("WAITING_APPROVAL"))
                 .andExpect(jsonPath("$.tasks.length()").value(5))
                 .andExpect(jsonPath("$.tasks[?(@.risk == 'HIGH')]").exists());
     }
 
     @Test
     void listsRunsAndTasks() throws Exception {
-        MvcResult result = mvc.perform(post("/api/v1/engineering-runs")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"requirement\":\"Review the run inspection workflow\",\"requestedBy\":\"candidate\"}"))
-                .andExpect(status().isOk())
-                .andReturn();
+        MvcResult result = mvc
+                .perform(post("/api/v1/engineering-runs").contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"requirement\":\"Review the run inspection workflow\",\"requestedBy\":\"candidate\"}"))
+                .andExpect(status().isOk()).andReturn();
 
         String runId = JsonPath.read(result.getResponse().getContentAsString(), "$.runId");
 
-        mvc.perform(get("/api/v1/engineering-runs"))
-                .andExpect(status().isOk())
+        mvc.perform(get("/api/v1/engineering-runs")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].runId").exists());
 
-        mvc.perform(get("/api/v1/engineering-runs/{runId}/tasks", runId))
-                .andExpect(status().isOk())
+        mvc.perform(get("/api/v1/engineering-runs/{runId}/tasks", runId)).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].taskId").exists());
     }
 }

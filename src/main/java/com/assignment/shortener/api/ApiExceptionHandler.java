@@ -35,7 +35,7 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler(RateLimiterService.RateLimitExceeded.class)
-    ResponseEntity<ErrorResponse> rateLimit(RateLimiterService.RateLimitExceeded e, HttpServletRequest r) {
+    public ResponseEntity<ErrorResponse> rateLimit(RateLimiterService.RateLimitExceeded e, HttpServletRequest r) {
         return error(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMIT_EXCEEDED", e, r, Map.of());
     }
 

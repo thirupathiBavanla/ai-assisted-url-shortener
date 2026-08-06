@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 
 @Component
 public class PromptSanitizer {
-    private static final Pattern SECRET = Pattern.compile("(?i)(api[_-]?key|password|secret|token)\s*[:=]\s*[^\s,;]+",
+        private static final Pattern SECRET = Pattern.compile("(?i)(api[_-]?key|password|secret|token)\\s*[:=]\\s*[^\\s,;]+",
             Pattern.MULTILINE);
 
     public String sanitize(String value) {

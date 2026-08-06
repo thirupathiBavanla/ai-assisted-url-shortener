@@ -3,6 +3,7 @@ package com.assignment.shortener;
 import com.assignment.shortener.agent.PromptSanitizer;
 import com.assignment.shortener.agent.TaskPlanner;
 import com.assignment.shortener.agent.ValidationService;
+import com.assignment.shortener.domain.AgentTask;
 import com.assignment.shortener.service.CodeGenerator;
 import com.assignment.shortener.service.RateLimiterService;
 import com.assignment.shortener.service.UrlPolicy;
@@ -42,7 +43,7 @@ class DomainBehaviorTests {
     void redactsSecretTokenRegardlessOfCase() {
         String sanitized = sanitizer.sanitize("Token=abc123 API_KEY=xyz");
 
-        assertThat(sanitized).contains("token=[REDACTED]", "API_KEY=[REDACTED]");
+        assertThat(sanitized).contains("Token=[REDACTED]", "API_KEY=[REDACTED]");
     }
 
     @Test
@@ -83,8 +84,8 @@ class DomainBehaviorTests {
         var specs = planner.plan("Add a publish workflow");
 
         assertThat(specs).hasSize(5);
-        assertThat(specs).extracting(TaskPlanner.Spec::risk).containsExactlyInAnyOrder(TaskPlanner.Spec.Risk.LOW,
-                TaskPlanner.Spec.Risk.MEDIUM, TaskPlanner.Spec.Risk.HIGH, TaskPlanner.Spec.Risk.MEDIUM,
-                TaskPlanner.Spec.Risk.MEDIUM);
+        assertThat(specs).extracting(TaskPlanner.Spec::risk).containsExactlyInAnyOrder(AgentTask.Risk.LOW,
+                AgentTask.Risk.MEDIUM, AgentTask.Risk.HIGH, AgentTask.Risk.MEDIUM,
+                AgentTask.Risk.MEDIUM);
     }
 }

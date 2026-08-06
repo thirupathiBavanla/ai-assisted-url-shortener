@@ -26,6 +26,7 @@ Evaluator feedback asked for stronger recommended action support, including:
 - Added `AgentRunIntegrationTest` coverage for approval, rejection, and audit trails on engineering runs.
 - Added unit tests for URL policy, prompt sanitization, validation logic, and rate limiting.
 - Added CI build enforcement for Java 21 and a JaCoCo coverage gate.
+- Added `docs/ENGINEERING_SUMMARY.md` as the plan and artifact index.
 - Verified existing coverage for:
   - idempotent create requests
   - redirect and analytics tracking

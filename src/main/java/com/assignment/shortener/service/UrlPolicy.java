@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 public class UrlPolicy {
     private static final Set<String> BLOCKED = Set.of("localhost", "127.0.0.1", "0.0.0.0", "::1");
     private static final Pattern IPV4_LITERAL = Pattern.compile("^(?:\\d{1,3}\\.){3}\\d{1,3}$");
-    private static final Pattern IPV6_LITERAL = Pattern.compile("^[0-9a-fA-F:]+$");
+    private static final Pattern IPV6_LITERAL = Pattern.compile("^\\[?[0-9a-fA-F:]+\\]?$");
 
     public URI validate(String raw) {
         try {

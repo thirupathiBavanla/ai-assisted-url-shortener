@@ -1,0 +1,16 @@
+flowchart TB
+    Client["Client / curl / UI"] --> API["Link API\ncreate, read, update, delete"]
+    Client --> Redirect["Redirect + analytics"]
+    Client --> Agent["Engineering-run API"]
+
+    API --> Cache["Caffeine cache"]
+    Redirect --> Cache
+    API --> DB[("PostgreSQL / H2\nlinks, clicks, idempotency")]
+    Redirect --> DB
+
+    Agent --> Planner["TaskPlanner"]
+    Planner --> Sanitizer["PromptSanitizer"]
+    Sanitizer --> LLM["LLM client\nmock or OpenAI-compatible"]
+    LLM --> Validator["ValidationService"]
+    Validator --> Audit["Audit evidence"]
+    Validator --> DB

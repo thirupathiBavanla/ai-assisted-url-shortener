@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant Engineer as Engineer
+    participant API as AgentController
+    participant Service as AgentRunService
+    participant Planner as TaskPlanner
+    participant Validator as ValidationService
+    participant Audit as Audit store
+
+    Engineer->>API: POST /api/v1/engineering-runs
+    API->>Service: create(requirement)
+    Service->>Planner: plan(requirement)
+    Planner-->>Service: tasks with risk labels
+    Service->>Validator: validate candidates
+    Validator-->>Service: approval / evidence
+    Service->>Audit: persist run + task decisions
+    Service-->>Engineer: RUN_CREATED / WAITING_APPROVAL
+
+    Engineer->>API: approve/reject task
+    API->>Service: decision
+    Service->>Audit: append decision
+    Service-->>Engineer: updated run state

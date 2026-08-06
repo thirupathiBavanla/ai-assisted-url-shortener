@@ -1,0 +1,57 @@
+package com.assignment.shortener;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class LinkApiIntegrationTest {
+    @Autowired
+    MockMvc mvc;
+
+    @Test
+    void createRedirectAnalyticsAndIdempotency() throws Exception {
+        String body = "{\"url\":\"https://example.com/path\",\"customAlias\":\"demo1234\"}";
+        mvc.perform(post("/api/v1/links")
+                .header("X-Owner-Id", "owner")
+                .header("Idempotency-Key", "req-1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.code").value("demo1234"));
+
+        mvc.perform(post("/api/v1/links")
+                .header("X-Owner-Id", "owner")
+                .header("Idempotency-Key", "req-1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+                .andExpect(status().isCreated());
+
+        mvc.perform(get("/demo1234"))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", "https://example.com/path"));
+
+        mvc.perform(get("/api/v1/links/demo1234/analytics")
+                .header("X-Owner-Id", "owner"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalClicks").value(1));
+    }
+
+    @Test
+    void blocksLocalhostTargets() throws Exception {
+        mvc.perform(post("/api/v1/links")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"url\":\"http://localhost/admin\"}"))
+                .andExpect(status().isBadRequest());
+    }
+}

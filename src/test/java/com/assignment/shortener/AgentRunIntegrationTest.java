@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -43,5 +44,47 @@ class AgentRunIntegrationTest {
 
         mvc.perform(get("/api/v1/engineering-runs/{runId}/tasks", runId)).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].taskId").exists());
+    }
+
+    @Test
+    void approvesTaskAndPublishesAuditEvents() throws Exception {
+        MvcResult result = mvc.perform(post("/api/v1/engineering-runs").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"requirement\":\"Build trustworthy API and validation flows\",\"requestedBy\":\"candidate\"}"))
+                .andExpect(status().isOk()).andReturn();
+
+        String content = result.getResponse().getContentAsString();
+        String runId = JsonPath.read(content, "$.runId");
+        String highRiskTaskId = JsonPath.read(content, "$.tasks[2].taskId");
+
+        mvc.perform(post("/api/v1/engineering-runs/{runId}/tasks/{taskId}/approve", runId, highRiskTaskId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"actor\":\"candidate\",\"reason\":\"Approve implementation\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("WAITING_APPROVAL"));
+
+        String audit = mvc.perform(get("/api/v1/engineering-runs/{runId}/audit", runId)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(audit).contains("TASK_APPROVED", "CANDIDATE_GENERATED", "VALIDATION_COMPLETED");
+    }
+
+    @Test
+    void rejectsTaskAndRecordsRejectedRunAudit() throws Exception {
+        MvcResult result = mvc.perform(post("/api/v1/engineering-runs").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"requirement\":\"Propose a safe hosting policy\",\"requestedBy\":\"candidate\"}"))
+                .andExpect(status().isOk()).andReturn();
+
+        String content = result.getResponse().getContentAsString();
+        String runId = JsonPath.read(content, "$.runId");
+        String highRiskTaskId = JsonPath.read(content, "$.tasks[2].taskId");
+
+        mvc.perform(post("/api/v1/engineering-runs/{runId}/tasks/{taskId}/reject", runId, highRiskTaskId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"actor\":\"candidate\",\"reason\":\"Reject risky output\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REJECTED"));
+
+        String audit = mvc.perform(get("/api/v1/engineering-runs/{runId}/audit", runId)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(audit).contains("TASK_REJECTED");
     }
 }

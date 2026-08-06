@@ -23,6 +23,7 @@ Evaluator feedback asked for stronger recommended action support, including:
 ### Test coverage
 
 - Extended `LinkApiIntegrationTest` with a dedicated rate-limit test that sets `app.rate-limit.max-per-minute=2` for reproducible behavior.
+- Added `AgentRunIntegrationTest` coverage for approval, rejection, and audit trails on engineering runs.
 - Verified existing coverage for:
   - idempotent create requests
   - redirect and analytics tracking

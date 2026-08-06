@@ -16,6 +16,8 @@ management:
   endpoint.health.probes.enabled: true
 app:
   base-url: ${BASE_URL:http://localhost:8080}
+  rate-limit:
+    max-per-minute: 30
   llm:
     provider: ${LLM_PROVIDER:mock}
     model: ${LLM_MODEL:gpt-4.1-mini}

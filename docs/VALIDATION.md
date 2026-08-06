@@ -9,13 +9,14 @@ Automated tests now cover the core link workflow and engineering-run workflow wi
 - owner-scoped update/delete authorization
 - expired-vs-unknown link handling (410 vs 404)
 - owner-scoped per-minute create-rate limiting with explicit 429 handling
-- persisted engineering runs, run listing, task inspection, and approval gates
+- persisted engineering runs, run listing, task inspection, approval gates, and audit trails
 
 ## Evidence from the current implementation
 
-- `./mvnw test` completed successfully with 4 tests run, 0 failures, 0 errors, 0 skipped.
+- Added integration tests for owner rate limiting, engineering run approval, rejection, and audit event retrieval.
 - The engineering-run API now exposes run listing and task inspection alongside create/approve/reject/execute endpoints.
 - The link API continues to support create, read, update, delete, redirect, analytics and policy enforcement.
+- Local verification is blocked in this environment because the runtime lacks a JDK compiler (`javac`) required by Maven.
 
 ```mermaid
 flowchart LR

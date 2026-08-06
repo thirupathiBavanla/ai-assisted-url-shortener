@@ -1,0 +1,20 @@
+openapi: 3.0.3
+info: { title: Agentic URL Shortener API, version: 1.0.0 }
+servers: [{ url: http://localhost:8080 }]
+paths:
+  /api/v1/links:
+    post: { summary: Create a short link, parameters: [{in: header,name: X-Owner-Id,schema:{type:string}},{in: header,name: Idempotency-Key,schema:{type:string}}], requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/CreateLink'}}}}, responses: {'201': {description: Created}} }
+    get: { summary: List links owned by caller, responses: {'200': {description: Page of links}} }
+  /api/v1/links/{code}:
+    get: { summary: Get link metadata, parameters: [{$ref: '#/components/parameters/Code'}], responses: {'200': {description: Link}} }
+    put: { summary: Update, parameters: [{$ref: '#/components/parameters/Code'}], responses: {'200': {description: Updated}} }
+    delete: { summary: Delete, parameters: [{$ref: '#/components/parameters/Code'}], responses: {'204': {description: Deleted}} }
+  /api/v1/links/{code}/analytics:
+    get: { summary: Get analytics, parameters: [{$ref: '#/components/parameters/Code'}], responses: {'200': {description: Analytics}} }
+  /api/v1/engineering-runs:
+    post: { summary: Create an engineer-led AI assistance run, responses: {'200': {description: Planned run}} }
+  /api/v1/engineering-runs/{runId}/tasks/{taskId}/approve:
+    post: { summary: Approve a gated task and execute eligible tasks, responses: {'200': {description: Updated run}} }
+components:
+  parameters: { Code: { in: path, name: code, required: true, schema: {type: string} } }
+  schemas: { CreateLink: {type: object, required: [url], properties: {url: {type: string,format: uri},customAlias: {type: string},ttlSeconds: {type: integer},title: {type: string}}} }

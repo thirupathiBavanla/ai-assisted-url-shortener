@@ -10,6 +10,7 @@ Automated tests now cover the core link workflow and engineering-run workflow wi
 - expired-vs-unknown link handling (410 vs 404)
 - owner-scoped per-minute create-rate limiting with explicit 429 handling
 - persisted engineering runs, run listing, task inspection, approval gates, and audit trails
+- isolated component tests for URL policy, rate limiting, prompt sanitization, validation rules, and error mapping
 
 ## Evidence from the current implementation
 

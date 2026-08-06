@@ -67,6 +67,11 @@ export LLM_MODEL=gpt-4.1-mini
 
 No key is stored or written to audit output. Prompt sanitization redacts common secret patterns before provider calls.
 
+## Requirements
+
+- Java 21 is required to build and run this project.
+- The local runtime must provide `javac` for Maven compile and test execution.
+
 ## Docker
 
 ```bash

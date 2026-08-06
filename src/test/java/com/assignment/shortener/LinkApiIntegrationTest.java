@@ -44,6 +44,12 @@ class LinkApiIntegrationTest {
     }
 
     @Test
+    void blocksPrivateIpTargets() throws Exception {
+        mvc.perform(post("/api/v1/links").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"url\":\"http://192.168.1.1/admin\"}")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void preventsUnauthorizedUpdateAndDistinguishesExpiredFromMissing() throws Exception {
         mvc.perform(post("/api/v1/links").header("X-Owner-Id", "owner1").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"url\":\"https://example.com/bar\",\"customAlias\":\"owner123\"}"))
